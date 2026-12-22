@@ -7,10 +7,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: camerapulse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   regression:
     name: Regression · ${{ matrix.label }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
@@ -20,39 +25,78 @@ jobs:
           - label: editor og Masonry
             script: test:browser
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - name: Reject private files and build output
+        run: |
+          set -euo pipefail
+          tracked=$(git ls-files)
+          if grep -Eq '(^|/)(dist|node_modules|__pycache__|playwright-report|test-results)/|(^|/)(\.env(\..*)?|secrets\.ya?ml|id_rsa|id_ed25519)$|\.(p12|pfx|key|pem)$' <<< "$tracked"; then
+            echo "::error::Remove private files or generated output from Git."
+            exit 1
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
+          package-manager-cache: false
       - run: npm ci
       - run: npm run build
       - run: npm run ${{ matrix.script }}
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: Check release metadata
+        run: |
+          set -euo pipefail
+          version=$(awk '/^## / {print $2; exit}' CHANGELOG.md)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jq -e '.filename == "camerapulse-card.js"' hacs.json
+          jq -e --arg v "$version" '.version == $v' package.json
+          jq -e --arg v "$version" '.version == $v and .packages[""].version == $v' package-lock.json
+      - name: Save the browser-tested card
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && matrix.script == 'test:browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: camerapulse-release
+          path: |
+            camerapulse-card.js
+            CHANGELOG.md
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   release:
     name: Publish CameraPulse
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: regression
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci && npm run build
-      - name: Publish and verify the HACS asset
+          name: camerapulse-release
+      - name: Publish and verify the dashboard module
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          tag="v$(node -p "require('./package.json').version")"
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" camerapulse-card.js --target "$GITHUB_SHA" --title "CameraPulse $tag" --notes-file CHANGELOG.md
+          set -euo pipefail
+          version=$(awk '/^## / {print $2; exit}' CHANGELOG.md)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          awk '/^## / {if (++n == 2) exit; next} n' CHANGELOG.md > notes.md
+          existing=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" | jq -r --arg tag "refs/tags/$tag" '.[] | select(.ref == $tag) | .object.sha')
+          if [[ -z "$existing" ]]; then
+            gh release create "$tag" camerapulse-card.js --target "$GITHUB_SHA" --title "CameraPulse $tag" --notes-file notes.md
+          elif [[ "$existing" != "$GITHUB_SHA" ]]; then
+            echo "Tag $tag already points to another commit. No release created."
+            exit 0
           fi
-          gh release download "$tag" --pattern camerapulse-card.js --dir "$RUNNER_TEMP"
-          cmp camerapulse-card.js "$RUNNER_TEMP/camerapulse-card.js"
+          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh release view "$tag" --json isDraft,isPrerelease,assets |
+            jq -e '(.isDraft or .isPrerelease | not) and ([.assets[].name] == ["camerapulse-card.js"])'
+          gh release download "$tag" --pattern camerapulse-card.js --dir verify
+          cmp camerapulse-card.js verify/camerapulse-card.js

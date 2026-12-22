@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Avoid duplicate player updates and unnecessary overlay redraws. Check privacy and release integrity.
+
 ## 1.0.0
 
 - Initial HACS release with 15 adaptive layouts and a visual editor in Danish and English.
