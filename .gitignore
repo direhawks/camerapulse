@@ -1,0 +1,4 @@
+node_modules/
+camerapulse-card.js
+*.local.*
+test-results/
