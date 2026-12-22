@@ -1,0 +1,17 @@
+[
+  { "name": "Nordisk", "layout": "aabbccdd/eeefffgg" },
+  { "name": "Kompakt", "layout": "abcd/efgh" },
+  { "name": "Indgang", "layout": "aaaabbcc/aaaaddee/ffffgggg" },
+  { "name": "Udsyn", "layout": "aaaabbbbcccc/dddeeefffggg" },
+  { "name": "Værksted", "layout": "gggab/gggcd/gggef" },
+  { "name": "Dobbelt fokus", "layout": "aaaaaddddd/aaaaaddddd/bbcceeffgg" },
+  { "name": "Kontrolrum", "layout": "abc/dhe/fgg" },
+  { "name": "Biograf", "layout": "aaab/aaac/defg" },
+  { "name": "Inde og ude", "layout": "eeeeefffff/eeeeefffff/aabbccddgg" },
+  { "name": "Panorama", "layout": "abg/cdg/efg" },
+  { "name": "Pulse", "layout": "ab/cd" },
+  { "name": "Lys eg", "layout": "ab/cd" },
+  { "name": "Hovedindgang", "layout": "aab/aac/aad" },
+  { "name": "Indkørsel", "layout": "aaabb/ccddd" },
+  { "name": "Filmstribe", "layout": "aaa/aaa/bcd" }
+]

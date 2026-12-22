@@ -1,0 +1,58 @@
+name: CameraPulse
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    name: Regression · ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: sensorer og handlinger
+            script: test
+          - label: editor og Masonry
+            script: test:browser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm run ${{ matrix.script }}
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+  release:
+    name: Publish CameraPulse
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: regression
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Publish and verify the HACS asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" camerapulse-card.js --target "$GITHUB_SHA" --title "CameraPulse $tag" --notes-file CHANGELOG.md
+          fi
+          gh release download "$tag" --pattern camerapulse-card.js --dir "$RUNNER_TEMP"
+          cmp camerapulse-card.js "$RUNNER_TEMP/camerapulse-card.js"

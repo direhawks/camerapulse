@@ -1,0 +1,118 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { designs } from "../src/model.js";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ["--disable-dev-shm-usage"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 1024, height: 700 } });
+  let errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.setContent(
+    "<style>body{margin:0;background:#111922}main{width:100%;display:block}</style><main></main>",
+  );
+  await p.addScriptTag({ path: "camerapulse-card.js" });
+  await p.evaluate(() => {
+    const card = (window.card = document.createElement("camerapulse-card"));
+    document.querySelector("main").append(card);
+    window.config = {
+      cameras: [
+        {
+          url: "demo",
+          name: "Lab",
+          privacy_entity: "switch.privacy",
+          power_entity: "switch.power",
+          remaining_entity: "sensor.time",
+        },
+      ],
+    };
+    window.states = {
+      "switch.privacy": { state: "off" },
+      "switch.power": { state: "on" },
+      "sensor.time": { state: "1.4" },
+    };
+    card.setConfig(config);
+    card.hass = { states };
+  });
+  assert.equal(await p.locator("webrtc-camera").count(), 0);
+  await p.evaluate(() => {
+    customElements.define(
+      "webrtc-camera",
+      class extends HTMLElement {
+        setConfig(c) {
+          this.cfg = c;
+          this.attachShadow({ mode: "open" }).innerHTML = "<video></video>";
+        }
+      },
+    );
+  });
+  let player = p.locator("webrtc-camera");
+  assert.equal(await player.count(), 1);
+  assert.equal(await player.evaluate((e) => e.cfg.muted), true);
+  assert.equal(await p.locator("strong").innerText(), "1 t 24 min tilbage");
+  assert.ok(
+    await p.evaluate(() => {
+      let a = card.tiles[0].player;
+      card.hass = { states };
+      return a === card.tiles[0].player;
+    }),
+  );
+  for (let s of ["on", "unavailable", "off"]) {
+    await p.evaluate((s) => {
+      states["switch.privacy"].state = s;
+      card.hass = { states };
+    }, s);
+    assert.equal(await player.count(), s === "off" ? 1 : 0);
+  }
+  await p.evaluate((list) => {
+    for (let width of [340, 1000])
+      for (let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 12])
+        for (let d of list) {
+          card.style.width = width + "px";
+          card.setConfig({
+            design: d.name,
+            cameras: Array.from({ length: n }, (_, i) => ({ url: "demo" + i })),
+          });
+          const w = card.wall.getBoundingClientRect();
+          for (let t of card.tiles) {
+            let r = t.box.getBoundingClientRect();
+            if (
+              !r.width ||
+              !r.height ||
+              r.right > w.right + 1 ||
+              r.bottom > w.bottom + 1
+            )
+              throw Error(d.name + " " + width + " " + n);
+          }
+        }
+    card.setConfig({ cameras: [{ url: "one" }, { url: "two" }] });
+  }, designs);
+  await p.locator("article").first().click();
+  assert.equal(await p.locator("article:visible").count(), 1);
+  await p.locator(".back:visible").click();
+  assert.equal(await p.locator("article:visible").count(), 2);
+  await p.evaluate(() => {
+    let editor = (window.editor = card.constructor.getConfigElement());
+    editor.setConfig(config);
+    editor.hass = { states };
+    editor.addEventListener("config-changed", (e) => {
+      window.changed = e.detail.config;
+      card.setConfig(changed);
+    });
+    document.querySelector("main").replaceChildren(editor);
+  });
+  assert.equal(await p.locator("[data-key=design] option").count(), 15);
+  await p.locator("[data-key=design]").selectOption("Kontrolrum");
+  await p.locator(".add").click();
+  assert.equal(await p.evaluate(() => changed.cameras.length), 2);
+  await p.locator("[data-key=url]").last().fill("gate");
+  await p.locator("[data-key=url]").last().press("Tab");
+  assert.equal(await p.evaluate(() => changed.cameras[1].url), "gate");
+  await p.locator(".danger").last().click();
+  assert.equal(await p.evaluate(() => changed.cameras.length), 1);
+  assert.deepEqual(errors, []);
+  console.log("PASS: player lifecycle, privacy, zoom, layout, editor");
+} finally {
+  await browser.close();
+}
