@@ -40,6 +40,9 @@ try {
     customElements.define(
       "webrtc-camera",
       class extends HTMLElement {
+        set hass(value) {
+          this.updates = (this.updates || 0) + 1;
+        }
         setConfig(c) {
           this.cfg = c;
           this.attachShadow({ mode: "open" }).innerHTML = "<video></video>";
@@ -49,6 +52,16 @@ try {
   });
   let player = p.locator("webrtc-camera");
   assert.equal(await player.count(), 1);
+  assert.equal(await player.evaluate((e) => e.updates), 1);
+  assert.equal(
+    await p.evaluate(() => {
+      const badge = card.tiles[0].badge;
+      const before = badge.firstChild;
+      card.hass = { states };
+      return before !== null && badge.firstChild === before;
+    }),
+    true,
+  );
   assert.equal(await player.evaluate((e) => e.cfg.muted), true);
   assert.equal(await p.locator("strong").innerText(), "1 t 24 min tilbage");
   assert.ok(
@@ -58,7 +71,7 @@ try {
       return a === card.tiles[0].player;
     }),
   );
-  for (let s of ["on", "unavailable", "off"]) {
+  for (let s of ["on", "unavailable", "unknown", "off"]) {
     await p.evaluate((s) => {
       states["switch.privacy"].state = s;
       card.hass = { states };

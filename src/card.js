@@ -1,6 +1,9 @@
 import css from "./wall.css";
 import "./editor.js";
 import { indexOfDesign, layout, remaining } from "./model.js";
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
 const el = (parent, tag, text = "") => {
   let e = document.createElement(tag);
   e.textContent = text;
@@ -161,8 +164,8 @@ class CameraPulse extends HTMLElement {
   }
   clock() {
     let now = new Date().toTimeString().slice(0, 8);
-    if (this.info) this.info.time.textContent = now.slice(0, 5);
-    for (let t of this.tiles) t.time.textContent = now;
+    if (this.info) setText(this.info.time, now.slice(0, 5));
+    for (let t of this.tiles) if (!t.time.hidden) setText(t.time, now);
   }
   playback() {
     let active = 0;
@@ -174,8 +177,10 @@ class CameraPulse extends HTMLElement {
       if (running) active++;
     }
     if (this.info)
-      this.info.count.textContent =
-        active + " / " + this.tiles.length + this.t(" afspilles", " playing");
+      setText(
+        this.info.count,
+        active + " / " + this.tiles.length + this.t(" afspilles", " playing"),
+      );
   }
   update() {
     if (!this.h || !this.isConnected) return;
@@ -205,7 +210,7 @@ class CameraPulse extends HTMLElement {
           ? (state(cam.status_entity) ?? "—")
           : "";
       if (cam.power_entity) summary = badge;
-      t.badge.textContent = badge;
+      setText(t.badge, badge);
       t.badge.hidden = !badge;
       box.classList.toggle("printer", !!badge);
       if (reason) {
@@ -237,14 +242,13 @@ class CameraPulse extends HTMLElement {
         } catch {
           t.error = this.t("Kontrollér stream", "Check stream");
         }
-      }
-      if (t.player) {
+      } else if (t.player) {
         t.player.hass = this.h;
       }
-      t.msg.textContent = reason || t.error || "";
+      setText(t.msg, reason || t.error || "");
       t.msg.hidden = !t.msg.textContent;
     }
-    if (this.info) this.info.print.textContent = summary;
+    if (this.info) setText(this.info.print, summary);
     this.playback();
   }
 }
