@@ -138,6 +138,19 @@ try {
     ["4/7", "1/7", "1/7", "1/7"],
   ]);
 
+  for (const design of ["Kompakt", "Kontrolrum"]) {
+    const aligned = await p.evaluate((design) => {
+      card.setConfig({ ...card.config, design });
+      return card.info.counts.every((node) => {
+        const value = node.getBoundingClientRect();
+        const row = node.parentElement.getBoundingClientRect();
+        return value.width > 0 && value.top >= row.top &&
+          value.bottom <= row.bottom && Math.abs(value.right - row.right) < 1;
+      });
+    }, design);
+    assert.ok(aligned, design + " counts must align with their own rows");
+  }
+
   await p.evaluate(() => {
     let editor = (window.editor = card.constructor.getConfigElement());
     editor.setConfig(config);
