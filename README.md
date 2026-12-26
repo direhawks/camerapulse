@@ -32,3 +32,5 @@ Each camera accepts `url` or `entity`, optional `name`, `mode`, `ui`, `muted`, `
 ## Development
 
 Run `npm ci`, `npm run build`, `npm test` and `CHROME_PATH=/path/to/chrome npm run test:browser`. Browser tests simulate the child player. Verify real streams on the target installation.
+
+Choose **Layout and spacing → Status panel → 07 · Retro Split-Flap** (`status_design: split_flap`) in Kompakt or Kontrolrum with automatic columns. The classic panel remains the default.

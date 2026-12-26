@@ -421,3 +421,142 @@ em {
 .info div:nth-of-type(4) { color: #ed8585; }
 .info small:empty { display: none; }
 .info output { font-weight: 700; }
+
+/* Size the instrument from its own grid cell, including custom wall heights. */
+#wall article.split {
+  cursor: default;
+  background: linear-gradient(120deg,#a18a69,#3b3226 28%,#756144 65%,#30291f);
+  container: instrument / size;
+}
+.split > section {
+  position: absolute;
+  inset: max(1px,.65cqmin);
+  display: grid;
+  grid-template-rows: 12fr 22fr 49fr 17fr;
+  grid-template-areas: "title" "clock" "rows" "printer";
+  padding: 1.5cqmin 4cqmin 3cqmin;
+  gap: 1.4cqmin;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 30% 0%,#50494066,transparent 58%),
+    repeating-linear-gradient(92deg,#ffffff04 0 1px,transparent 1px 3px),
+    linear-gradient(#302e29,#151513 48%,#211e19);
+  color: #ffe8c1;
+  box-shadow: inset 0 1px #fff5,inset 0 -2px #000b,inset 0 0 3cqmin #000;
+  text-shadow: 0 1px 1px #000;
+  font: 600 min(5.5cqw,4.7cqh)/1 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.split header,.split time,.split footer,.split output,.split div label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:0;
+  min-width:0;
+}
+.split header { grid-area:title; gap:.4em; font-size: min(8.7cqw,6.6cqh); }
+.split header:before,.split header:after,.split div label:before {
+  content:"";
+  width:3cqmin;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f9dfad,#86643c 43%,#20150c 46% 55%,#a68550 58%,#382814);
+  box-shadow:0 0 0 1px #080604,0 1px 1px #fff6;
+}
+.split header:before,.split header:after { position:absolute; left:4cqmin; }
+.split header:after { left:auto; right:4cqmin; }
+.split svg { width:1.15em; fill:none; stroke:currentColor; stroke-width:1.6; }
+.split time {
+  grid-area:clock;
+  gap:.07em;
+  font: bold min(25cqw,15cqh)/1 monospace;
+  background:#08070580;
+  border-radius:2cqmin;
+  box-shadow:inset 0 1px 2px #000,0 1px #ffffff20;
+}
+.split data,.split div label,.split output {
+  position:relative;
+  border-radius:1.4cqmin;
+  background:linear-gradient(#292722,#171612 49%,#10100f 51%,#23221e);
+  box-shadow:0 0 0 1px #070604,inset 0 1px #ffffff1c,0 2px 1px #ffffff15;
+}
+.split data {
+  width:.71em;
+  text-align:center;
+  line-height:1.07;
+  color:#f1ddba;
+}
+.split time label {font-size:.64em;line-height:1.35}
+.split data:after {
+  content:""; position:absolute; inset:49% 0 auto; height:max(1px,.45cqmin);
+  background:#080705; box-shadow:0 1px #ffffff20;
+}
+.split .turn:before {
+  content:attr(data-old);
+  position:absolute; inset:0;
+  background:inherit;
+  clip-path:inset(0 0 50%);
+  animation:cp-turn .32s ease-in forwards;
+}
+@keyframes cp-turn {
+  from {transform:perspective(3em) rotateX(0)}
+  to {transform:perspective(3em) rotateX(-90deg)}
+}
+.split section section {
+  grid-area:rows;
+  display:grid;
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:1.7cqmin;
+  padding:1.5cqmin;
+  min-height:0;
+}
+.split div {
+  display:grid;
+  grid-template-columns:1fr 25%;
+  gap:1.5cqmin;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.split div label {justify-content:start;padding-left:3cqmin;gap:3cqmin}
+.split div label:before {width:1.8cqmin}
+.split output { font: bold 1.15em monospace; }
+.split footer {
+  grid-area:printer;
+  text-align:center;
+  border:1px solid #806744;
+  border-radius:2cqmin;
+  background:#100f0c;
+  box-shadow:inset 0 0 0 1cqmin #29241c,inset 0 0 0 1.2cqmin #957852;
+  padding:1cqmin 2cqmin;
+  font-size:min(4.9cqw,3.5cqh);
+  text-transform:uppercase;
+  line-height:1.12;
+}
+.split footer:empty {display:none}
+.split > section:has(footer:empty) {grid-template-rows:13fr 26fr 61fr 0}
+.split > section:has(time[hidden]) {grid-template-rows:14fr 0 68fr 18fr}
+.split > section:has(time[hidden]):has(footer:empty) {grid-template-rows:16fr 0 84fr 0}
+@container instrument (aspect-ratio >= 1.25) {
+  .split > section, .split > section:has(footer:empty), .split > section:has(time[hidden]) {
+    grid-template-areas:"title rows" "clock rows" "printer rows";
+    grid-template-columns:40fr 60fr;
+    grid-template-rows:24fr 46fr 30fr;
+    font-size:min(4.1cqw,9cqh);
+  }
+  .split header {font-size:min(4.5cqw,10cqh)}
+  .split header:before,.split header:after {display:none}
+  .split time {font-size:min(10cqw,27cqh)}
+  .split footer {font-size:min(3.1cqw,5.6cqh);padding:1cqmin}
+  .split > section:has(footer:empty) {grid-template-rows:32fr 68fr 0}
+  .split > section:has(time[hidden]) {grid-template-rows:45fr 0 55fr}
+}
+.split footer:not(:empty):before {
+  content:"";
+  flex:none;
+  width:1.25em;
+  height:1.3em;
+  margin-right:.6em;
+  border:.12em solid;
+  border-radius:.14em;
+  background:linear-gradient(currentColor,currentColor) center 80% / 80% 10% no-repeat,
+    linear-gradient(currentColor,currentColor) center top / 30% 35% no-repeat;
+}

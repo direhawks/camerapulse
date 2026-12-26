@@ -1,3 +1,7 @@
+## 1.2.0
+
+- Optional Retro Split-Flap status panel with adaptive layout and reduced-motion support.
+
 ## 1.1.0
 
 - Discover privacy switches on the same Home Assistant device and show automatic matches in the editor. Preserve manual overrides and stream aliases.

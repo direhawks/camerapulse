@@ -174,6 +174,19 @@ try {
     assert.ok(aligned, design + " counts must align with their own rows");
   }
 
+  for (const design of ["Kompakt", "Kontrolrum"]) {
+    for (const height of [420, 610, 840]) {
+      const fits = await p.evaluate(({ design, height }) => {
+        card.setConfig({ ...card.config, design, height, status_design: "split_flap" });
+        const { box, counts, time, print } = card.info;
+        print.textContent = "3D-printer · 12 t 45 min tilbage";
+        return counts.length === 4 && time.children.length === 5 &&
+          [...box.querySelectorAll("section, div, div label, time, footer, header, output")]
+            .every(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1);
+      }, { design, height });
+      assert.ok(fits, design + " split-flap at " + height);
+    }
+  }
   await p.evaluate(() => {
     let editor = (window.editor = card.constructor.getConfigElement());
     editor.setConfig(config);
