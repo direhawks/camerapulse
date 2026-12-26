@@ -90,6 +90,24 @@ class CameraPulse extends HTMLElement {
       box.style.gridArea = area.join("/");
       if (c.radius != null) box.style.borderRadius = +c.radius + "px";
       if (id === -1) {
+        if (c.status_design === "split_flap") {
+          box.className = "split";
+          const panel = el(box, "section");
+          const title = el(panel, "header");
+          title.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="11" r="4"/></svg>CameraPulse';
+          const time = el(panel, "time");
+          time.hidden = c.clock === false;
+          for (const char of "00:00") el(time, char === ":" ? "label" : "data", char);
+          const rows = el(panel, "section");
+          const counts = [this.t("Afspilles", "Playing"), "Privacy Mode",
+            this.t("Slukket", "Off"), this.t("Utilgængelig", "Unavailable")].map(label => {
+            const row = el(rows, "div");
+            el(row, "label", label);
+            return el(row, "output");
+          });
+          this.info = { box, time, counts, print: el(panel, "footer"), digits: [...time.children] };
+          continue;
+        }
         box.className = "info";
         el(box, "em", "CameraPulse");
         this.info = {
@@ -168,7 +186,22 @@ class CameraPulse extends HTMLElement {
   }
   clock() {
     let now = new Date().toTimeString().slice(0, 8);
-    if (this.info) setText(this.info.time, now.slice(0, 5));
+    if (this.info?.digits) {
+      const { time, digits } = this.info;
+      const minute = now.slice(0, 5);
+      if (!time.hidden && time.dateTime !== minute) {
+        digits.forEach((digit, i) => {
+          if (digit.textContent === minute[i]) return;
+          if (time.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            digit.dataset.old = digit.textContent;
+            digit.classList.add("turn");
+            digit.onanimationend = () => digit.classList.remove("turn");
+          }
+          setText(digit, minute[i]);
+        });
+        time.dateTime = minute;
+      }
+    } else if (this.info) setText(this.info.time, now.slice(0, 5));
     for (let t of this.tiles) if (!t.time.hidden) setText(t.time, now);
   }
   playback() {

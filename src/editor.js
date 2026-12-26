@@ -171,6 +171,12 @@ class Editor extends HTMLElement {
     );
     let d = group(t("Layout og afstande", "Layout and spacing")),
       g = row(d);
+    field(g, c, "status_design", t("Statuspanel", "Status panel"), "classic", [
+      ["classic", t("Original", "Classic")],
+      ["split_flap", "07 · Retro Split-Flap"],
+    ]);
+    add(d, "small", t("Statuspanel vises i Kompakt og Kontrolrum med automatiske kolonner.",
+      "Status panel appears in Kompakt and Kontrolrum with automatic columns."));
     slider(g, "columns", t("Kolonner", "Columns"), 0, 12, 0);
     slider(g, "height", t("Højde", "Height"), 0, 1600, 0);
     slider(g, "gap", t("Mellemrum", "Gap"), 0, 40, 5);
