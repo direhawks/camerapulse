@@ -180,11 +180,12 @@ try {
         card.setConfig({ ...card.config, design, height, status_design: "split_flap" });
         const { box, counts, time, print } = card.info;
         print.textContent = "3D-printer · 12 t 45 min tilbage";
-        return counts.length === 4 && time.children.length === 5 &&
-          [...box.querySelectorAll("section, div, div label, time, footer, header, output")]
-            .every(n => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1);
+        if (counts.length !== 4 || time.children.length !== 5) return ["structure"];
+        return [...box.querySelectorAll("section, div, div label, time, footer, header, output")]
+            .filter(n => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1)
+          .map(n => [n.tagName, n.textContent, n.clientWidth, n.scrollWidth, n.clientHeight, n.scrollHeight]);
       }, { design, height });
-      assert.ok(fits, design + " split-flap at " + height);
+      assert.deepEqual(fits, [], design + " split-flap at " + height);
     }
   }
   await p.evaluate(() => {
