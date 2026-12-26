@@ -560,3 +560,143 @@ em {
   background:linear-gradient(currentColor,currentColor) center 80% / 80% 10% no-repeat,
     linear-gradient(currentColor,currentColor) center top / 30% 35% no-repeat;
 }
+
+/* Shared instrument geometry, with individual finishes for the other panels. */
+#wall article.dial { background:var(--rim,#435261); }
+.dial > section {
+  background:var(--face,#10171d);
+  color:var(--ink,#f5f9ff);
+  box-shadow:inset 0 1px 1px #fff3,inset 0 0 5cqmin #0006;
+}
+.dial header:before,.dial header:after,.dial data:after {display:none}
+.dial time,.dial data,.dial div label,.dial output,.dial footer {
+  background:none;box-shadow:none;border:none;text-transform:none;
+}
+.dial time {font:600 min(21cqw,14cqh)/1 Arial,sans-serif;gap:0}
+.dial time label {font-size:.9em}
+.dial data {width:auto;color:inherit}
+.dial div {
+  --signal:#49fa91;
+  border-radius:3cqmin;
+  background:#02050966;
+  box-shadow:inset 0 0 0 1px #ffffff20;
+  text-transform:none;
+  letter-spacing:0;
+}
+.dial div:nth-child(2) {--signal:#ffb042}
+.dial div:nth-child(3) {--signal:#bcc9d5}
+.dial div:nth-child(4) {--signal:#ff5959}
+.dial div label:before {
+  width:1em; flex:none; background:radial-gradient(circle at 35% 30%,white,var(--signal) 32%,#000 110%);
+  box-shadow:0 0 .45em var(--signal),inset 0 0 0 1px #fff4;
+}
+.dial output {font:inherit}
+.dial footer:not(:empty) {background:#0004;box-shadow:inset 0 0 0 1px #ffffff38}
+.instrument {--rim:#aca79e;--face:linear-gradient(125deg,#4b4c4a,#181919 62%,#383a39)}
+.instrument > section:before {
+  content:"";position:absolute;inset:2% 4% 65%;border-radius:50cqmin 50cqmin 0 0;
+  background:radial-gradient(ellipse at bottom,#151617 65%,transparent 66%),
+    repeating-conic-gradient(from -90deg at bottom,#ad9e89 0 1deg,#171715 1deg 6deg);
+  box-shadow:0 0 0 1px #c9b797,inset 0 0 2cqmin black;
+}
+.instrument header,.instrument time {position:relative}
+.instrument header {align-items:end;font-size:min(6cqw,5cqh)}
+.instrument time {align-self:center;justify-self:center;padding:0 .25em;background:#0009}
+.instrument div,.nixie div {background:linear-gradient(#050505,#222);box-shadow:0 1px #fff4,inset 0 1px 2px black}
+.nixie {--rim:#b7894f;--face:linear-gradient(110deg,#352111,#130d08 50%,#382619);--ink:#ffdf99}
+.nixie time {color:#ffd591;gap:.07em;text-shadow:0 0 .08em #fff,0 0 .15em #ff6a00,0 0 .32em #ff4800}
+.nixie data {
+  width:.85em;border-radius:45% 45% 15% 15%;
+  background:linear-gradient(100deg,#000,#fff3 16%,transparent 30%,#ff80001a 75%,#000),
+    repeating-linear-gradient(45deg,#251508 0 2px,#120b03 2px 3px);
+  box-shadow:inset 0 0 .09em #ffb047,0 .05em #966833,0 .09em #241709;
+}
+.nixie header,.nixie footer:not(:empty) {box-shadow:inset 0 0 0 1px #b58b51;border-radius:2cqmin}
+.neon {--rim:#14f6fd;--face:linear-gradient(145deg,#085863,#00171d 45%,#102830)}
+.neon time,.neon header {color:#59faff;text-shadow:0 0 .34em #00e9ff}
+.neon div,.future div {box-shadow:inset 0 0 0 1px var(--signal),inset 0 0 .8em color-mix(in srgb,var(--signal) 32%,transparent)}
+.neon div label:before,.future div label:before,.blueprint div label:before,.glass div label:before {
+  content:"▷";background:none;box-shadow:none;color:var(--signal);font-size:1.18em;
+}
+.dial:is(.neon,.future,.blueprint,.glass) div:nth-child(2) label:before {content:"⊘"}
+.dial:is(.neon,.future,.blueprint,.glass) div:nth-child(3) label:before {content:"⏻"}
+.dial:is(.neon,.future,.blueprint,.glass) div:nth-child(4) label:before {content:"△"}
+.matrix {--ink:#6eff81;--rim:#31ba57;--face:repeating-linear-gradient(#0000 0 2px,#00ff3310 2px 3px),linear-gradient(110deg,#001507,#001002)}
+.matrix > section {font-family:monospace;text-shadow:0 0 .45em #00ff47}
+.matrix time {font-family:monospace;color:#20ff46}
+.matrix div,.blueprint div,.glass div {background:none;box-shadow:0 1px #ffffff30;border-radius:0}
+.matrix div label:before {content:">";box-shadow:none;background:none}
+.blueprint {--rim:#a8d7ff;--face:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 6cqmin),repeating-linear-gradient(#ffffff10 0 1px,transparent 1px 6cqmin),linear-gradient(130deg,#10548f,#052151)}
+.blueprint section section {outline:1px solid #fff6}
+.blueprint div label:before {color:inherit}
+.blueprint svg {stroke-width:1;transform:rotate(-12deg)}
+.glass {--rim:#bfdfee;--face:radial-gradient(circle at 85% 17%,#92c6ff 0.6%,#0d2032 1%,#07111d 4%,#284459 5%,#061424 7%,#638392 8%,transparent 13%),linear-gradient(145deg,#7293a6,#152735 48%,#446979)}
+.glass header,.glass time,.matrix header,.matrix time {justify-content:start;padding-left:3cqmin}
+.glass header {font-size:min(7cqw,5cqh)}
+.glass header svg,.nordic header svg,.future header svg {display:none}
+.glass footer:not(:empty) {background:#ffffff18}
+.hud {--rim:#147381;--face:radial-gradient(ellipse at top,#05313b,#02090c 68%)}
+.hud header,.hud time {position:relative;z-index:1}
+.hud > section:before {
+  content:"";position:absolute;left:50%;top:18%;transform:translate(-50%,-50%);
+  width:min(77cqw,34cqh);aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(#49fa91 0 var(--arc0),#ffb042 var(--arc0) var(--arc1),#bcc9d5 var(--arc1) var(--arc2),#ff5959 var(--arc2));
+  mask:radial-gradient(closest-side,transparent 81%,black 82% 89%,transparent 90% 94%,black 95% 96%,transparent 97%);
+}
+.hud header {align-items:end;font-size:min(4cqw,2.9cqh)}
+.hud time {font-size:min(11cqw,7.6cqh);padding-bottom:5cqh}
+.hud output {color:var(--signal)}
+.hud div {border-radius:5em}
+.nordic {--rim:#a78359;--face:linear-gradient(100deg,#38352e,#101111 68%)}
+.nordic > section {padding-left:12cqmin}
+.nordic > section:before {
+  content:"";position:absolute;inset:0 auto 0 0;width:9cqmin;border-radius:inherit;
+  background:repeating-linear-gradient(91deg,#462a16 0 1px,#92603b 2px,#d8ab74 5px,#895934 7px,#624426 9px);
+}
+.nordic div {background:linear-gradient(#373634,#20201f);box-shadow:0 1px 2px #000}
+.nordic div label:before {width:.62em}
+.future {--rim:#34577c;--face:radial-gradient(ellipse at 92% 9%,#123982,#061227 36%,#050914 75%)}
+.future section section {grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.future div {grid-template:1fr 1fr / 1fr;gap:0;font-size:.81em}
+.future div label {padding:0;gap:.25em;justify-content:center}
+.future output {font-size:1.55em;color:var(--signal)}
+.future time {text-shadow:0 0 .22em #3d92ff}
+.future footer:not(:empty) {box-shadow:inset 0 0 0 1px #4899ff,inset 0 0 1em #1775ff77}
+@container instrument (aspect-ratio >= 1.25) {
+  .dial time {font-size:min(10cqw,23cqh)}
+  .instrument > section:before {inset:4% 60% 31% 2%}
+  .instrument time {padding:0}
+  .hud > section:before {left:20%;top:35%;width:min(36cqw,65cqh)}
+
+  .hud time {font-size:min(6.6cqw,11cqh);padding-bottom:9cqh}
+  .nordic > section {padding-left:8cqmin}
+  .nordic > section:before {width:5cqmin}
+  .dial header {font-size:min(3.9cqw,8cqh)}
+  .dial.hud header {font-size:min(2.4cqw,4cqh)}
+  .glass > section {--face:linear-gradient(145deg,#7293a6,#152735 48%,#446979)}
+}
+.dial > section:has(time[hidden]):before {display:none}
+.nordic > section:has(time[hidden]):before {display:block}
+.dial > section:has(time[hidden]) header {align-items:center;font-size:min(6cqw,6cqh)}
+@container instrument (aspect-ratio < 1.25) {
+  .future time,.blueprint time {justify-content:start;padding-left:4cqmin;font-size:min(18cqw,12cqh)}
+  .future > section:before,.blueprint > section:before {
+    content:"";position:absolute;right:6%;top:23%;transform:translateY(-50%);
+    width:min(27cqw,17cqh);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 38% 36%,#fff,transparent 9%),
+      radial-gradient(circle,#080e21 18%,#3174d0 22%,#091835 31%,#050917 41%,#6284ae 45%,#102244 52%,#030712 60%,#31568b 67%,#050915 70%);
+    box-shadow:0 0 2cqmin #3289ff;
+  }
+  .blueprint > section:before {
+    border:1px solid white;border-radius:12%;box-shadow:1cqmin -1cqmin 0 #346297,1cqmin -1cqmin 0 1px #fff;
+    background:radial-gradient(circle,transparent 28%,white 30%,transparent 33% 40%,white 42%,transparent 45%);
+    transform:translateY(-50%) skewY(-12deg);
+  }
+  .future section section {grid-template:1fr /repeat(4,minmax(0,1fr));gap:1cqmin;padding:0}
+  .future div {grid-template:1fr 40% / 1fr;font-size:min(2.95cqw,2.4cqh)}
+  .future div label {flex-direction:column;gap:1em}
+  .future div label:before {font-size:3em!important}
+  .future > section:has(time:not([hidden])) {grid-template-rows:14fr 29fr 38fr 19fr}
+  .future > section:has(time:not([hidden])):has(footer:empty) {grid-template-rows:14fr 34fr 52fr 0}
+  .future > section:before {top:29%}
+}

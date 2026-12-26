@@ -1,7 +1,7 @@
 import { privacySwitch } from "./privacy.js";
 import css from "./wall.css";
 import "./editor.js";
-import { indexOfDesign, layout, remaining } from "./model.js";
+import { panels, indexOfDesign, layout, remaining } from "./model.js";
 function setText(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
@@ -90,8 +90,9 @@ class CameraPulse extends HTMLElement {
       box.style.gridArea = area.join("/");
       if (c.radius != null) box.style.borderRadius = +c.radius + "px";
       if (id === -1) {
-        if (c.status_design === "split_flap") {
+        if (panels.some(([id]) => id === c.status_design)) {
           box.className = "split";
+          if (c.status_design !== "split_flap") box.classList.add("dial", c.status_design);
           const panel = el(box, "section");
           const title = el(panel, "header");
           title.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="11" r="4"/></svg>CameraPulse';
@@ -192,7 +193,7 @@ class CameraPulse extends HTMLElement {
       if (!time.hidden && time.dateTime !== minute) {
         digits.forEach((digit, i) => {
           if (digit.textContent === minute[i]) return;
-          if (time.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (this.config.status_design === "split_flap" && time.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
             digit.dataset.old = digit.textContent;
             digit.classList.add("turn");
             digit.onanimationend = () => digit.classList.remove("turn");
@@ -216,6 +217,14 @@ class CameraPulse extends HTMLElement {
     this.info?.counts.forEach((node, i) =>
       setText(node, counts[i] + "/" + this.tiles.length),
     );
+    if (this.info?.box.classList.contains("hud")) {
+      let total = 0;
+      counts.slice(0, 3).forEach((count, i) => {
+        const value = (total += count) / this.tiles.length * 100 + "%";
+        const style = this.info.box.style;
+        if (style.getPropertyValue("--arc" + i) !== value) style.setProperty("--arc" + i, value);
+      });
+    }
   }
   update() {
     if (!this.h || !this.isConnected) return;
