@@ -33,4 +33,4 @@ Each camera accepts `url` or `entity`, optional `name`, `mode`, `ui`, `muted`, `
 
 Run `npm ci`, `npm run build`, `npm test` and `CHROME_PATH=/path/to/chrome npm run test:browser`. Browser tests simulate the child player. Verify real streams on the target installation.
 
-Choose **Layout and spacing → Status panel** in Kompakt or Kontrolrum with automatic columns. Classic remains the default. YAML options for `status_design` are `classic`, `instrument`, `nixie`, `neon`, `matrix`, `blueprint`, `glass`, `split_flap`, `hud`, `nordic` and `future`.
+Choose **Layout and spacing → Status panel** in Kompakt or Kontrolrum with automatic columns. Kommandobro (`bridge`) and Båndstation (`tape`) support printer status. Grafit (`graphite`) and Vakuum (`vacuum`) omit it. Tap a channel to enlarge it. Retired `status_design` values fall back to Classic.

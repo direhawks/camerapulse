@@ -85,14 +85,8 @@ export function remaining(power, value, en = false) {
 }
 
 export const panels = [
-  ["instrument", "01 · Instrumentpanel"],
-  ["nixie", "02 · Nixie Retro"],
-  ["neon", "03 · Glass Neon"],
-  ["matrix", "04 · Matrix Tech"],
-  ["blueprint", "05 · Blueprint"],
-  ["glass", "06 · Minimal Glass"],
-  ["split_flap", "07 · Retro Split-Flap"],
-  ["hud", "08 · Cyber HUD"],
-  ["nordic", "09 · Dansk Design"],
-  ["future", "10 · Futuristisk 3D"],
+  ["bridge", "Kommandobro"],
+  ["tape", "Båndstation"],
+  ["graphite", "Grafit"],
+  ["vacuum", "Vakuum"],
 ];
