@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Separate playing, privacy, off and unavailable counts. Label printer status independently.
+
 ## 1.0.1
 
 - Avoid duplicate player updates and unnecessary overlay redraws. Check privacy and release integrity.

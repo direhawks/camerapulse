@@ -94,7 +94,10 @@ class CameraPulse extends HTMLElement {
         this.info = {
           box,
           time: el(box, "span"),
-          count: el(box, "div"),
+          counts: [this.t("Afspilles", "Playing"), "Privacy Mode", this.t("Slukket", "Off"), this.t("Utilgængelig", "Unavailable")].map(label => {
+            const row = el(box, "div", label);
+            return el(row, "b");
+          }),
           print: el(box, "small"),
         };
         continue;
@@ -168,19 +171,17 @@ class CameraPulse extends HTMLElement {
     for (let t of this.tiles) if (!t.time.hidden) setText(t.time, now);
   }
   playback() {
-    let active = 0;
+    const counts = [0, 0, 0, 0];
     for (let t of this.tiles) {
       let p = t.player,
         v = p?.shadowRoot?.querySelector("video") || p?.querySelector("video");
-      let running = !!v && !v.paused && v.readyState >= 2;
+      const running = !t.blocked && !!v && !v.paused && !v.ended && !v.error && v.readyState >= 2;
       t.box.classList.toggle("playing", running);
-      if (running) active++;
+      counts[t.blocked || (running ? 0 : 3)]++;
     }
-    if (this.info)
-      setText(
-        this.info.count,
-        active + " / " + this.tiles.length + this.t(" afspilles", " playing"),
-      );
+    this.info?.counts.forEach((node, i) =>
+      setText(node, counts[i] + "/" + this.tiles.length),
+    );
   }
   update() {
     if (!this.h || !this.isConnected) return;
@@ -188,7 +189,20 @@ class CameraPulse extends HTMLElement {
       summary = "";
     for (let t of this.tiles) {
       const { cam, box } = t,
-        privacy = cam.privacy_entity ? state(cam.privacy_entity) : "off";
+        camera = this.h.states[cam.entity],
+        status = state(cam.status_entity)?.trim().toLowerCase(),
+        alias = cam.entity?.split(".")[1] || cam.url,
+        inferred = "switch." + alias + "_privacy_mode",
+        privacyId = cam.privacy_entity ||
+          (/^[a-z0-9_]+$/.test(alias || "") && this.h.states[inferred] ? inferred : null),
+        privacy = privacyId
+          ? state(privacyId)
+          : ["private", "privat", "privacy", "privacy mode", "privacy mode is on"].includes(status)
+            ? "on"
+            : "off";
+      const off = camera?.state === "off" || ["off", "slukket"].includes(status);
+      const unavailable = ["unknown", "unavailable"].includes(camera?.state);
+      t.blocked = privacy === "on" ? 1 : privacy !== "off" || unavailable ? 3 : off ? 2 : 0;
       let reason =
         privacy === "on"
           ? this.t("Privat", "Private")
@@ -209,7 +223,7 @@ class CameraPulse extends HTMLElement {
         : cam.status_entity
           ? (state(cam.status_entity) ?? "—")
           : "";
-      if (cam.power_entity) summary = badge;
+      if (cam.power_entity && badge) summary = "3D-printer · " + badge;
       setText(t.badge, badge);
       t.badge.hidden = !badge;
       box.classList.toggle("printer", !!badge);

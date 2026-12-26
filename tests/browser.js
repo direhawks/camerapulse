@@ -105,6 +105,39 @@ try {
   assert.equal(await p.locator("article:visible").count(), 1);
   await p.locator(".back:visible").click();
   assert.equal(await p.locator("article:visible").count(), 2);
+  const totals = await p.evaluate(() => {
+    const cameras = Array.from({ length: 7 }, (_, i) => ({ url: "demo" + i }));
+    cameras[4].privacy_entity = "switch.private";
+    cameras[5].status_entity = "sensor.status";
+    cameras[6].power_entity = "switch.printer";
+    const data = {
+      "switch.private": { state: "on" },
+      "sensor.status": { state: "Privat" },
+      "switch.demo6_privacy_mode": { state: "on" },
+      "switch.printer": { state: "off" },
+    };
+    card.hass = { states: data };
+    card.setConfig({ design: "Kompakt", cameras });
+    for (const tile of card.tiles) {
+      const v = tile.player?.shadowRoot.querySelector("video");
+      if (v) Object.defineProperties(v, {
+        paused: { value: false }, readyState: { value: 4 },
+      });
+    }
+    const read = () => {
+      card.hass = { states: data };
+      return card.info.counts.map(n => n.textContent);
+    };
+    const first = read();
+    data["sensor.status"].state = "Slukket";
+    data["switch.private"].state = "unavailable";
+    return [first, read()];
+  });
+  assert.deepEqual(totals, [
+    ["4/7", "3/7", "0/7", "0/7"],
+    ["4/7", "1/7", "1/7", "1/7"],
+  ]);
+
   await p.evaluate(() => {
     let editor = (window.editor = card.constructor.getConfigElement());
     editor.setConfig(config);
