@@ -24,6 +24,7 @@ The first ten designs use their original arrangement with seven cameras, the las
 Each camera accepts `url` or `entity`, optional `name`, `mode`, `ui`, `muted`, `digital_ptz` and `media_players`. Defaults are WebRTC, controls on, muted, digital zoom off. A global media player list is inherited. A green dot indicates playback when video state is detectable.
 
 - `privacy_entity` permits playback only in the off state. This is a display safeguard, not access control.
+- The summary checks an explicit privacy switch first, then an exact `switch.<camera_object_id_or_stream_name>_privacy_mode` match. Set the switch explicitly for other names. Without a switch, a status sensor reporting Private, Privat or Privacy Mode also indicates privacy. Video text is not analyzed. Camera off or status Off/Slukket counts as off. Unconfirmed playback counts as unavailable.
 - `status_entity` shows a state badge. For print time, use `power_entity` and `remaining_entity` (decimal hours) instead.
 - No card-mod dependency. Keep WebRTC Camera installed.
 

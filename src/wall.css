@@ -402,3 +402,21 @@ em {
   cursor: pointer;
   z-index: 4;
 }
+#wall article.info {
+  padding: 1cqw 1.6cqw;
+  gap: .25cqw;
+  justify-content: safe center;
+  font-size: clamp(10px, 1.2cqw, 18px);
+  line-height: 1.25;
+}
+.info div {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: #81d8a4;
+  font-variant-numeric: tabular-nums;
+}
+.info div:nth-of-type(2) { color: #efb66b; }
+.info div:nth-of-type(3) { color: #b7c5cf; }
+.info div:nth-of-type(4) { color: #ed8585; }
+.info small:empty { display: none; }
