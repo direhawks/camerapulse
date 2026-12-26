@@ -40,3 +40,27 @@ test("Printer states, unavailable sensor and hour rollover", () => {
   assert.equal(remaining("on", "0", true), "Idle / Done");
   assert.equal(remaining("on", "unavailable"), "Utilgængelig");
 });
+
+import { privacySwitch } from "../src/privacy.js";
+test("Privacy discovery respects devices, ambiguity and manual overrides", () => {
+  const cam = { entity: "camera.demo" };
+  const h = {
+    entities: {
+      "camera.demo": { device_id: "a" },
+      "switch.demo_privacy_mode": { device_id: "b" },
+      "switch.motion": { device_id: "a" },
+    },
+    devices: { a: { name_by_user: "Forest trail" } },
+    states: { "switch.demo_privacy_mode": { state: "on" } },
+  };
+  assert.equal(privacySwitch(cam, h), null);
+  h.entities = { ...h.entities,
+    "switch.custom": { device_id: "a", translation_key: "privacy_mode" },
+  };
+  for (const source of [cam, { url: "demo" }, { url: "forest_trail" }])
+    assert.equal(privacySwitch(source, h), "switch.custom");
+  assert.equal(privacySwitch({ url: "unrelated" }, h), null);
+  assert.equal(privacySwitch({ ...cam, privacy_entity: "switch.manual" }, h), "switch.manual");
+  h.entities = { ...h.entities, "switch.other_privacy_mode": { device_id: "a" } };
+  assert.equal(privacySwitch(cam, h), null);
+});

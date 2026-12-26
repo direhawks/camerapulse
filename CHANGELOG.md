@@ -1,3 +1,7 @@
+## 1.1.0
+
+- Discover privacy switches on the same Home Assistant device and show automatic matches in the editor. Preserve manual overrides and stream aliases.
+
 ## 1.0.3
 
 - Align each status count with its label in Kompakt and Kontrolrum.
