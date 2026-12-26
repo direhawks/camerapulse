@@ -1,6 +1,6 @@
 import { privacySwitch } from "./privacy.js";
 import css from "./editor.css";
-import { designs } from "./model.js";
+import { designs, panels } from "./model.js";
 function add(p, tag, label = "") {
   let e = document.createElement(tag);
   e.textContent = label;
@@ -173,7 +173,7 @@ class Editor extends HTMLElement {
       g = row(d);
     field(g, c, "status_design", t("Statuspanel", "Status panel"), "classic", [
       ["classic", t("Original", "Classic")],
-      ["split_flap", "07 · Retro Split-Flap"],
+      ...panels,
     ]);
     add(d, "small", t("Statuspanel vises i Kompakt og Kontrolrum med automatiske kolonner.",
       "Status panel appears in Kompakt and Kontrolrum with automatic columns."));

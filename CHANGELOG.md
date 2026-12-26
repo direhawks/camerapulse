@@ -1,3 +1,7 @@
+## 1.3.0
+
+- Add nine responsive status panels to Kompakt and Kontrolrum. Keep Classic and Retro Split-Flap unchanged.
+
 ## 1.2.0
 
 - Optional Retro Split-Flap status panel with adaptive layout and reduced-motion support.

@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { designs } from "../src/model.js";
+import { designs, panels } from "../src/model.js";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   args: ["--disable-dev-shm-usage"],
@@ -175,17 +175,17 @@ try {
   }
 
   for (const design of ["Kompakt", "Kontrolrum"]) {
-    for (const height of [420, 610, 840]) {
-      const fits = await p.evaluate(({ design, height }) => {
-        card.setConfig({ ...card.config, design, height, status_design: "split_flap" });
+    for (const [status_design] of panels) for (const height of [420, 610, 840]) {
+      const fits = await p.evaluate(({ design, height, status_design }) => {
+        card.setConfig({ ...card.config, design, height, status_design });
         const { box, counts, time, print } = card.info;
         print.textContent = "3D-printer · 12 t 45 min tilbage";
         if (counts.length !== 4 || time.children.length !== 5) return ["structure"];
         return [...box.querySelectorAll("section, div, div label, time, footer, header, output")]
             .filter(n => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1)
           .map(n => [n.tagName, n.textContent, n.clientWidth, n.scrollWidth, n.clientHeight, n.scrollHeight]);
-      }, { design, height });
-      assert.deepEqual(fits, [], design + " split-flap at " + height);
+      }, { design, height, status_design });
+      assert.deepEqual(fits, [], design + " " + status_design + " at " + height);
     }
   }
   await p.evaluate(() => {
@@ -199,6 +199,7 @@ try {
     document.querySelector("main").replaceChildren(editor);
   });
   assert.equal(await p.locator("[data-key=design] option").count(), 15);
+  assert.equal(await p.locator("[data-key=status_design] option").count(), 11);
   await p.locator("[data-key=design]").selectOption("Kontrolrum");
   await p.locator(".add").click();
   assert.equal(await p.evaluate(() => changed.cameras.length), 2);
