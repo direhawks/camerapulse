@@ -1,3 +1,4 @@
+import { privacySwitch } from "./privacy.js";
 import css from "./wall.css";
 import "./editor.js";
 import { indexOfDesign, layout, remaining } from "./model.js";
@@ -191,10 +192,7 @@ class CameraPulse extends HTMLElement {
       const { cam, box } = t,
         camera = this.h.states[cam.entity],
         status = state(cam.status_entity)?.trim().toLowerCase(),
-        alias = cam.entity?.split(".")[1] || cam.url,
-        inferred = "switch." + alias + "_privacy_mode",
-        privacyId = cam.privacy_entity ||
-          (/^[a-z0-9_]+$/.test(alias || "") && this.h.states[inferred] ? inferred : null),
+        privacyId = privacySwitch(cam, this.h),
         privacy = privacyId
           ? state(privacyId)
           : ["private", "privat", "privacy", "privacy mode", "privacy mode is on"].includes(status)

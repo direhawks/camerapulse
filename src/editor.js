@@ -1,3 +1,4 @@
+import { privacySwitch } from "./privacy.js";
 import css from "./editor.css";
 import { designs } from "./model.js";
 function add(p, tag, label = "") {
@@ -14,6 +15,17 @@ class Editor extends HTMLElement {
   set hass(h) {
     this.h = h;
     if (this.list) this.fillList();
+    this.showPrivacy();
+  }
+  showPrivacy() {
+    this.shadowRoot.querySelectorAll('[data-key="privacy_entity"]').forEach((input, i) => {
+      const cam = this.c.cameras[i];
+      if (!cam) return;
+      const detected = privacySwitch(cam, this.h);
+      input.placeholder = detected ? "Auto · " + detected :
+        this.c.language === "en" ? "No automatic match" : "Intet automatisk match";
+      input.title = input.value || input.placeholder;
+    });
   }
   fillList() {
     let keys = Object.keys(this.h?.states || {}).filter((x) =>
@@ -30,6 +42,7 @@ class Editor extends HTMLElement {
     this.c = structuredClone(c);
     this.c.cameras ??= [];
     this.draw();
+    this.showPrivacy();
   }
   emit(redraw = false) {
     this.dispatchEvent(
@@ -40,6 +53,7 @@ class Editor extends HTMLElement {
       }),
     );
     if (redraw) this.draw();
+    this.showPrivacy();
   }
   draw() {
     const root = this.shadowRoot,

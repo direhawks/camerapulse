@@ -105,6 +105,29 @@ try {
   assert.equal(await p.locator("article:visible").count(), 1);
   await p.locator(".back:visible").click();
   assert.equal(await p.locator("article:visible").count(), 2);
+  const discovery = await p.evaluate(() => {
+    const h = { states: {}, entities: {} };
+    const cameras = Array.from({ length: 7 }, (_, i) => {
+      h.entities["camera.feed" + i] = { device_id: String(i) };
+      h.entities["switch.lens" + i] = { device_id: String(i), translation_key: "privacy_mode" };
+      h.states["switch.lens" + i] = { state: i < 4 ? "off" : "on" };
+      return i === 6 ? { url: "feed6" } : { entity: "camera.feed" + i };
+    });
+    const cfg = { design: "Kompakt", cameras };
+    card.setConfig(cfg);
+    card.hass = h;
+    const editor = card.constructor.getConfigElement();
+    editor.setConfig(cfg);
+    editor.hass = h;
+    const hint = editor.shadowRoot.querySelector('[data-key="privacy_entity"]').placeholder;
+    const check = () => [card.tiles.filter(t => t.player).length,
+      card.info.counts[1].textContent];
+    const before = check();
+    h.states["switch.lens6"].state = "off";
+    card.hass = h;
+    return [hint, before, check()];
+  });
+  assert.deepEqual(discovery, ["Auto · switch.lens0", [4, "3/7"], [5, "2/7"]]);
   const totals = await p.evaluate(() => {
     const cameras = Array.from({ length: 7 }, (_, i) => ({ url: "demo" + i }));
     cameras[4].privacy_entity = "switch.private";
