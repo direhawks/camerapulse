@@ -154,12 +154,7 @@ class Editor extends HTMLElement {
       "design",
       "Design",
       "Nordisk",
-      designs.map((d, i) => [
-        d.name,
-        (i < 10 ? "Security2 · " + (i + 1) : "Security · " + (i - 9)) +
-          " · " +
-          d.name,
-      ]),
+      designs.map(({ name }) => [name, name]),
     );
     add(
       s,
@@ -174,7 +169,7 @@ class Editor extends HTMLElement {
     field(g, c, "status_design", t("Statuspanel", "Status panel"), "classic", [
       ["classic", t("Original", "Classic")],
       ...panels,
-    ]);
+    ]).value = panels.some(([id]) => id === c.status_design) ? c.status_design : "classic";
     add(d, "small", t("Statuspanel vises i Kompakt og Kontrolrum med automatiske kolonner.",
       "Status panel appears in Kompakt and Kontrolrum with automatic columns."));
     slider(g, "columns", t("Kolonner", "Columns"), 0, 12, 0);

@@ -90,23 +90,48 @@ class CameraPulse extends HTMLElement {
       box.style.gridArea = area.join("/");
       if (c.radius != null) box.style.borderRadius = +c.radius + "px";
       if (id === -1) {
+        const labels = this.en
+          ? ["Active", "Private", "Off", "Unavailable"]
+          : ["Aktiv", "Privat", "Slukket", "Utilgængelig"];
         if (panels.some(([id]) => id === c.status_design)) {
-          box.className = "split";
-          if (c.status_design !== "split_flap") box.classList.add("dial", c.status_design);
+          box.className = "console";
           const panel = el(box, "section");
-          const title = el(panel, "header");
-          title.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="11" r="4"/></svg>CameraPulse';
-          const time = el(panel, "time");
-          time.hidden = c.clock === false;
-          for (const char of "00:00") el(time, char === ":" ? "label" : "data", char);
-          const rows = el(panel, "section");
-          const counts = [this.t("Afspilles", "Playing"), "Privacy Mode",
-            this.t("Slukket", "Off"), this.t("Utilgængelig", "Unavailable")].map(label => {
-            const row = el(rows, "div");
-            el(row, "label", label);
-            return el(row, "output");
+          panel.className = c.status_design;
+          const header = el(panel, "header");
+          const brand = el(header, "div");
+          brand.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="11" r="4"/></svg>CameraPulse';
+          const total = c.cameras.length;
+          const time = el(header, "small", total + " " +
+            (this.en ? (total === 1 ? "CAMERA" : "CAMERAS") : (total === 1 ? "KAMERA" : "KAMERAER")));
+          const bank = el(panel, "div");
+          bank.className = "bank";
+          const rows = Math.ceil(total / 8);
+          bank.style.gridTemplateColumns = "repeat(" + Math.ceil(total / rows) + ",1fr)";
+          bank.style.fontSize = Math.min(1, 1.65 / rows) + "em";
+          const channels = c.cameras.map((cam, index) => {
+            const button = el(bank, "button");
+            button.type = "button";
+            button.className = "ch";
+            el(button, "span");
+            button.append(String(index + 1).padStart(2, "0"));
+            button.onclick = () => this.focusTile(index);
+            return button;
           });
-          this.info = { box, time, counts, print: el(panel, "footer"), digits: [...time.children] };
+          const stats = el(panel, "div");
+          stats.className = "stats";
+          const counts = labels.map((label, index) => {
+            const stat = el(stats, "div");
+            stat.className = "stat";
+            stat.dataset.state = index;
+            const key = el(stat, "div");
+            key.className = "key";
+            el(key, "span");
+            key.append(label);
+            return el(stat, "output");
+          });
+          const print = ["bridge", "tape"].includes(c.status_design)
+            ? el(panel, "footer") : null;
+          this.info = { box, time, counts, print, channels, labels };
           continue;
         }
         box.className = "info";
@@ -114,7 +139,7 @@ class CameraPulse extends HTMLElement {
         this.info = {
           box,
           time: el(box, "span"),
-          counts: [this.t("Afspilles", "Playing"), "Privacy Mode", this.t("Slukket", "Off"), this.t("Utilgængelig", "Unavailable")].map(label => {
+          counts: labels.map(label => {
             const row = el(box, "div", label);
             return el(row, "output");
           }),
@@ -187,22 +212,8 @@ class CameraPulse extends HTMLElement {
   }
   clock() {
     let now = new Date().toTimeString().slice(0, 8);
-    if (this.info?.digits) {
-      const { time, digits } = this.info;
-      const minute = now.slice(0, 5);
-      if (!time.hidden && time.dateTime !== minute) {
-        digits.forEach((digit, i) => {
-          if (digit.textContent === minute[i]) return;
-          if (this.config.status_design === "split_flap" && time.dateTime && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            digit.dataset.old = digit.textContent;
-            digit.classList.add("turn");
-            digit.onanimationend = () => digit.classList.remove("turn");
-          }
-          setText(digit, minute[i]);
-        });
-        time.dateTime = minute;
-      }
-    } else if (this.info) setText(this.info.time, now.slice(0, 5));
+    if (this.info && (!this.info.channels || this.config.clock !== false))
+      setText(this.info.time, now.slice(0, 5));
     for (let t of this.tiles) if (!t.time.hidden) setText(t.time, now);
   }
   playback() {
@@ -212,19 +223,19 @@ class CameraPulse extends HTMLElement {
         v = p?.shadowRoot?.querySelector("video") || p?.querySelector("video");
       const running = !t.blocked && !!v && !v.paused && !v.ended && !v.error && v.readyState >= 2;
       t.box.classList.toggle("playing", running);
-      counts[t.blocked || (running ? 0 : 3)]++;
+      const state = t.blocked || (running ? 0 : 3);
+      counts[state]++;
+      const channel = this.info?.channels?.[t.id];
+      if (channel && channel.dataset.state !== String(state)) {
+        channel.dataset.state = state;
+        channel.title = t.label.textContent + " · " + this.info.labels[state];
+        channel.setAttribute("aria-label", channel.title);
+      }
     }
     this.info?.counts.forEach((node, i) =>
-      setText(node, counts[i] + "/" + this.tiles.length),
+      setText(node, this.info.channels ? String(counts[i]).padStart(2, "0")
+        : counts[i] + "/" + this.tiles.length),
     );
-    if (this.info?.box.classList.contains("hud")) {
-      let total = 0;
-      counts.slice(0, 3).forEach((count, i) => {
-        const value = (total += count) / this.tiles.length * 100 + "%";
-        const style = this.info.box.style;
-        if (style.getPropertyValue("--arc" + i) !== value) style.setProperty("--arc" + i, value);
-      });
-    }
   }
   update() {
     if (!this.h || !this.isConnected) return;
@@ -302,7 +313,18 @@ class CameraPulse extends HTMLElement {
       setText(t.msg, reason || t.error || "");
       t.msg.hidden = !t.msg.textContent;
     }
-    if (this.info) setText(this.info.print, summary);
+    if (this.info?.print) {
+      if (this.info.channels && summary) {
+        const footer = this.info.print;
+        if (!footer.firstChild) {
+          el(footer, "div", "3D-printer");
+          el(footer, "output");
+        }
+        setText(footer.lastChild, summary.slice("3D-printer · ".length));
+        footer.classList.toggle("powered", this.tiles.some(t =>
+          t.cam.power_entity && state(t.cam.power_entity) === "on"));
+      } else setText(this.info.print, summary);
+    }
     this.playback();
   }
 }

@@ -178,10 +178,15 @@ try {
     for (const [status_design] of panels) for (const height of [420, 610, 840]) {
       const fits = await p.evaluate(({ design, height, status_design }) => {
         card.setConfig({ ...card.config, design, height, status_design });
-        const { box, counts, time, print } = card.info;
-        print.textContent = "3D-printer · 12 t 45 min tilbage";
-        if (counts.length !== 4 || time.children.length !== 5) return ["structure"];
-        return [...box.querySelectorAll("section, div, div label, time, footer, header, output")]
+        const { box, counts, channels, print } = card.info;
+        if (!!print !== ["bridge", "tape"].includes(status_design)) return ["printer"];
+        if (counts.length !== 4 || channels.length !== 7 ||
+          counts.reduce((sum, node) => sum + Number(node.textContent), 0) !== 7 ||
+          !box.textContent.includes("Aktiv")) return ["structure"];
+        channels[2].click();
+        if (card.zoom !== 2 || !box.hidden) return ["zoom"];
+        card.focusTile(2);
+        return [...box.querySelectorAll("section, div, button, footer, header, output")]
             .filter(n => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1)
           .map(n => [n.tagName, n.textContent, n.clientWidth, n.scrollWidth, n.clientHeight, n.scrollHeight]);
       }, { design, height, status_design });
@@ -199,7 +204,11 @@ try {
     document.querySelector("main").replaceChildren(editor);
   });
   assert.equal(await p.locator("[data-key=design] option").count(), 15);
-  assert.equal(await p.locator("[data-key=status_design] option").count(), 11);
+  assert.equal(await p.locator("[data-key=status_design] option").count(), 5);
+  assert.deepEqual(await p.locator("[data-key=design] option").allTextContents(),
+    designs.map(d => d.name));
+  assert.deepEqual(await p.locator("[data-key=status_design] option").allTextContents(),
+    ["Original", "Kommandobro", "Båndstation", "Grafit", "Vakuum"]);
   await p.locator("[data-key=design]").selectOption("Kontrolrum");
   await p.locator(".add").click();
   assert.equal(await p.evaluate(() => changed.cameras.length), 2);

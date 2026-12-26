@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Replace ten status themes with Kommandobro, Båndstation, Grafit and Vakuum. Use plain names throughout the design menus. Select a channel to enlarge the camera.
+
 ## 1.3.0
 
 - Add nine responsive status panels to Kompakt and Kontrolrum. Keep Classic and Retro Split-Flap unchanged.
