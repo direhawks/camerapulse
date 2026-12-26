@@ -96,7 +96,7 @@ class CameraPulse extends HTMLElement {
           time: el(box, "span"),
           counts: [this.t("Afspilles", "Playing"), "Privacy Mode", this.t("Slukket", "Off"), this.t("Utilgængelig", "Unavailable")].map(label => {
             const row = el(box, "div", label);
-            return el(row, "b");
+            return el(row, "output");
           }),
           print: el(box, "small"),
         };

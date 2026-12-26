@@ -420,3 +420,4 @@ em {
 .info div:nth-of-type(3) { color: #b7c5cf; }
 .info div:nth-of-type(4) { color: #ed8585; }
 .info small:empty { display: none; }
+.info output { font-weight: 700; }

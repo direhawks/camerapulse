@@ -1,3 +1,7 @@
+## 1.0.3
+
+- Align each status count with its label in Kompakt and Kontrolrum.
+
 ## 1.0.2
 
 - Separate playing, privacy, off and unavailable counts. Label printer status independently.
